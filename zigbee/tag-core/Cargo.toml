@@ -1,0 +1,11 @@
+[package]
+name = "tag-core"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Czesc firmware'u etykiety niezalezna od sprzetu (testowana na komputerze)"
+publish = false
+
+[dependencies]
+heapless = "0.9"
+zigbee-zcl = { git = "https://github.com/faronov/zigbee-rs", rev = "f23c5dd2c9b593df7303751a8bf2d62a52ad37ce", default-features = false }

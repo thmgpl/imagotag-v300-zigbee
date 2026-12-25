@@ -1,0 +1,4 @@
+[toolchain]
+channel = "nightly-2026-03-23"
+components = ["rust-src", "llvm-tools"]
+targets = ["thumbv8m.main-none-eabihf"]
