@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.stl binary
+*.ttf binary
+*.zigbee binary
+*.hex binary

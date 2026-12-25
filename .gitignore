@@ -1,0 +1,7 @@
+# builds
+target/
+__pycache__/
+.venv/
+# downloaded separately, see docs/flashing.md
+*.pack
+*.uf2
