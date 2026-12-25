@@ -1,0 +1,89 @@
+# Settings > Automations > Create > three dots > Edit in YAML, paste all of this and save.
+alias: E-paper climate screen
+mode: single
+variables:
+  # ----- change this part -----
+  tags:                        # names in Zigbee2MQTT, several = the same screen on each of them
+    - eink_tag
+  day_from: 8                  # from this hour a new screen every 30 minutes...
+  day_to: 23                   # ...until this one (23:00 still yes, 23:30 no)
+  night_hours: [0, 1, 3, 5, 6, 7]   # at night only at these full hours
+  hours: 24                    # hours on the chart
+  rotation: "0"                # "0" or "180"
+  # The first sensor goes on the big black panel, the next ones in the tiles (5 in total).
+  # Below min and above max the temperature turns red, and so do those hours on the chart.
+  # Above max_humidity the humidity turns red. Without min and max nothing turns red.
+  sensors:
+    - name: OUTSIDE
+      temp: sensor.outside_temperature
+      humidity: sensor.outside_humidity
+    - name: LIVING
+      temp: sensor.living_room_temperature
+      humidity: sensor.living_room_humidity
+      min: 18
+      max: 26
+      max_humidity: 65
+    - name: BEDROOM
+      temp: sensor.bedroom_temperature
+      humidity: sensor.bedroom_humidity
+      min: 18
+      max: 26
+      max_humidity: 65
+    - name: OFFICE
+      temp: sensor.office_temperature
+      humidity: sensor.office_humidity
+      min: 18
+      max: 26
+      max_humidity: 65
+    - name: HALL
+      temp: sensor.hall_temperature
+      humidity: sensor.hall_humidity
+  # ----- nothing to change below -----
+triggers:
+  - trigger: time_pattern
+    minutes: "/30"
+conditions:
+  - condition: template
+    value_template: >-
+      {{ (now().hour >= day_from and now().hour < day_to)
+         or (now().minute < 30 and (now().hour == day_to or now().hour in night_hours)) }}
+actions:
+  - action: recorder.get_statistics
+    data:
+      start_time: "{{ (now() - timedelta(hours=hours | int)).strftime('%Y-%m-%d %H:%M:%S') }}"
+      period: "{{ 'hour' if (hours | int) > 72 else '5minute' }}"
+      types:
+        - mean
+      statistic_ids: "{{ sensors | map(attribute='temp') | list }}"
+    response_variable: history
+  - repeat:
+      for_each: "{{ tags }}"
+      sequence:
+        - action: mqtt.publish
+          data:
+            topic: "zigbee2mqtt/{{ repeat.item }}/set"
+            payload: >-
+              {%- set screen = namespace(rows=[]) -%}
+              {%- for c in sensors -%}
+                {%- set h = namespace(p=[]) -%}
+                {%- for s in history.statistics.get(c.temp, []) if s.mean is defined and s.mean is not none -%}
+                  {%- set h.p = h.p + [[((as_timestamp(now()) - as_timestamp(s.start)) / 60) | round(0) | int, s.mean | round(2)]] -%}
+                {%- endfor -%}
+                {%- set screen.rows = screen.rows + [{
+                  'name': c.name,
+                  'value': states(c.temp),
+                  'humidity': states(c.humidity) if c.get('humidity') else none,
+                  'min': c.get('min'),
+                  'max': c.get('max'),
+                  'max_humidity': c.get('max_humidity'),
+                  'history': h.p
+                }] -%}
+              {%- endfor -%}
+              {{- {'climate': {
+                'time': now().strftime('%H:%M'),
+                'hours': hours | int,
+                'rotation': rotation | string,
+                'sensors': screen.rows
+              }} | to_json -}}
+        # One tag after another, so they don't all receive data at the same moment.
+        - delay: "00:00:20"

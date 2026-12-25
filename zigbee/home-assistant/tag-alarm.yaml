@@ -1,0 +1,63 @@
+# Settings > Automations > Create > three dots > Edit in YAML, paste all of this and save.
+# Replace eink_tag with the name of your tag in Zigbee2MQTT, everywhere in this file.
+# For a second tag make a copy of this automation.
+alias: "E-paper tag: alarm"
+description: >-
+  Notifies when the battery is low or when there was no new screen for 3 hours.
+  Only between 8:00 and 23:00. As long as the problem lasts it reminds once a day, in the morning.
+mode: queued
+max: 10
+triggers:
+  - trigger: template
+    value_template: >-
+      {{ 8 <= now().hour < 23 and (states.sensor.eink_tag_refresh_seq is none
+         or (now() - states.sensor.eink_tag_refresh_seq.last_changed).total_seconds() > 3 * 3600) }}
+  - trigger: template
+    value_template: >-
+      {{ 8 <= now().hour < 23 and states('sensor.eink_tag_voltage') | float(9999) < 2600 }}
+    for: "01:00:00"
+conditions: []
+actions:
+  - variables:
+      # Where else to send it, besides the bell in Home Assistant, for example [notify.my_phone]
+      also_notify: []
+      tag: eink_tag
+      text: >-
+        {%- set mv = states('sensor.' ~ tag ~ '_voltage') | float(0) | int -%}
+        {%- set status = states('sensor.' ~ tag ~ '_panel_status') -%}
+        {%- set screen = states.sensor[tag ~ '_refresh_seq'] -%}
+        {%- set data = ['sensor.' ~ tag ~ '_voltage', 'sensor.' ~ tag ~ '_battery',
+                        'sensor.' ~ tag ~ '_panel_temp', 'sensor.' ~ tag ~ '_refresh_seq'] | expand -%}
+        {%- set heard = data | map(attribute='last_reported') | max if data else none -%}
+        {%- if screen is none or screen.state in ['unavailable', 'unknown'] -%}
+        No data from Zigbee2MQTT. Check that it's running and that {{ tag }} is on the list.
+        {%- elif 0 < mv < 2600 -%}
+        The battery is running out, replace it. Below 2350 mV the screen stops refreshing.
+        {%- elif (now() - heard).total_seconds() > 3 * 3600 -%}
+        The tag is silent. The battery is empty or it lost the network.
+        {%- elif status not in ['ok', 'refreshing'] -%}
+        The tag is connected, but the screen reports an error: {{ status }}.
+        {%- else -%}
+        The tag is connected and has power, but draws no new screens. Check the climate screen automation.
+        {%- endif %}
+
+        Last new screen: {{ as_local(screen.last_changed).strftime('%d.%m %H:%M') if screen else 'no data' }}
+
+        Last heard: {{ as_local(heard).strftime('%d.%m %H:%M') if heard else 'no data' }}
+
+        Battery: {{ mv ~ ' mV' if mv else 'no data' }}
+  - action: persistent_notification.create
+    data:
+      notification_id: "tag_{{ tag }}"
+      title: "E-paper tag {{ tag }}: problem"
+      message: "{{ text }}"
+  - if:
+      - condition: template
+        value_template: "{{ also_notify | count > 0 }}"
+    then:
+      - action: notify.send_message
+        target:
+          entity_id: "{{ also_notify }}"
+        data:
+          title: "E-paper tag {{ tag }}: problem"
+          message: "{{ text }}"
