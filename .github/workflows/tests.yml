@@ -1,0 +1,44 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tag-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: rustup toolchain install 1.100.1 --profile minimal
+
+      # unpacks_files checks nothing without INFLATE_DIR, so give it real files,
+      # packed with the same zlib settings as in zigbee/tools/tag.py
+      - name: Pack files for the decompressor test
+        shell: python3 {0}
+        run: |
+          import os, pathlib, zlib
+          out = pathlib.Path(os.environ["RUNNER_TEMP"], "inflate")
+          out.mkdir()
+          files = [*pathlib.Path("zigbee/tools/fonts").glob("*.ttf"), *pathlib.Path("stand").glob("*.stl")]
+          assert files
+          for file in files:
+              raw = file.read_bytes()
+              packer = zlib.compressobj(9, zlib.DEFLATED, -13, 9)
+              (out / f"{file.stem}.raw").write_bytes(raw)
+              (out / f"{file.stem}.z").write_bytes(packer.compress(raw) + packer.flush())
+
+      - name: Run the tests
+        working-directory: zigbee/tag-core
+        env:
+          INFLATE_DIR: ${{ runner.temp }}/inflate
+        run: cargo +1.100.1 test --locked
