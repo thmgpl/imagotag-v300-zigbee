@@ -1,10 +1,15 @@
 # SES-imagotag V300 5.9" on Zigbee
 
 [![tests](https://github.com/thmgpl/ses-imagotag-v300-zigbee-firmware/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/thmgpl/ses-imagotag-v300-zigbee-firmware/actions/workflows/tests.yml)
+[![License: GPL-3.0 for the firmware, MIT for the rest](https://img.shields.io/badge/license-GPL--3.0%20%2B%20MIT-blue)](#license)
+[![Zigbee2MQTT converter](https://img.shields.io/badge/Zigbee2MQTT-converter-FFC135?logo=zigbee2mqtt&logoColor=white)](docs/zigbee2mqtt.md)
+[![Home Assistant automations](https://img.shields.io/badge/Home%20Assistant-automations-18BCF2?logo=homeassistant&logoColor=white)](docs/home-assistant.md)
+[![Rust, no_std](https://img.shields.io/badge/Rust-no__std-B7410E?logo=rust&logoColor=white)](docs/custom-code.md)
+[![Chip: EFR32FG22](https://img.shields.io/badge/chip-EFR32FG22-555555)](docs/hardware.md)
 
-Own firmware for a used electronic shelf label. The label joins Zigbee2MQTT as a normal device and shows temperatures, text or any image from Home Assistant. It runs on its own processor and its own batteries.
+Zigbee firmware for a used electronic shelf label. The label joins Zigbee2MQTT as a normal device and shows temperatures, text or any image from Home Assistant. It runs on its own processor and its own batteries.
 
-> **Status:** works. The label in the photo runs on coin cells and gets a new screen every 30 minutes. What I haven't tested is listed [below](#not-tested-yet).
+> **Status:** works. The label in the photo runs on coin cells and gets a new screen every 30 minutes. Untested parts are listed [below](#not-tested-yet).
 
 > [!CAUTION]
 > **Everything here is at your own risk.** This is a hobby project with no warranty.
@@ -34,26 +39,26 @@ Own firmware for a used electronic shelf label. The label joins Zigbee2MQTT as a
 - any 720 × 256 image in four colours
 - battery voltage, chip temperature and screen status in Zigbee2MQTT
 - firmware updates over Zigbee, with a way back if the new version doesn't work
-- tapping it with an NFC phone sends an action to Zigbee2MQTT
+- tapping it with an NFC phone sends an action to Zigbee2MQTT (not tested with a real phone yet)
+
+What changed in each version: [changelog](CHANGELOG.md).
 
 ## Credits
 
-I traced the test pads to the processor myself, with backlit photos of the board and a multimeter. The firmware builds on other people's work:
+The map of the test pads, the climate screen, the image storage, the bootloader and the flashing tool were made for this project. Other parts come from:
 
-| Project | What I used |
-|---|---|
-| [gecko-slide](https://github.com/steanlab/gecko-slide) (formerly SESoid) by steanlab | what each processor pin does, the unlock procedure and the order of commands for the four-colour screen. It's also a firmware for this label, over Bluetooth and with a web page to upload slides |
-| [ZBee437](https://github.com/steanlab/ZBee437) by steanlab | MQTT keys, image format and parts of the Zigbee2MQTT converter |
-| [zigbee-rs](https://github.com/faronov/zigbee-rs) by faronov | the Zigbee stack and chip support |
-| [ses-imagotag-bwr-epaper](https://github.com/DocBigs-Lab/ses-imagotag-bwr-epaper) by DocBigs-Lab | the order of commands for the black/white/red screens |
+- [gecko-slide](https://github.com/steanlab/gecko-slide) (formerly SESoid) by steanlab: what the processor pins do, how to unlock the chip and how to talk to the four-colour screen. The code here is separate, in Rust and Python.
+- [ZBee437](https://github.com/steanlab/ZBee437) by steanlab: the MQTT keys, the image format and about a fifth of the Zigbee2MQTT converter.
+- [zigbee-rs](https://github.com/faronov/zigbee-rs) by faronov: the Zigbee stack, chip support and the base of the main loop and sleeping.
+- [ses-imagotag-bwr-epaper](https://github.com/DocBigs-Lab/ses-imagotag-bwr-epaper) by DocBigs-Lab: the order of commands for the black/white/red screens.
 
-Thank you! The full list with licenses is in [THIRD-PARTY.md](zigbee/THIRD-PARTY.md).
+Thanks to the authors. Licenses are in [THIRD-PARTY.md](zigbee/THIRD-PARTY.md).
 
 ## Pinout
 
 ![Bottom side of the board with the known pads](renders/pinout-bottom.png)
 
-For flashing you need five of them:
+Flashing uses five of them:
 
 | Label | Signal | Raspberry Pi Pico |
 |---|---|---|
@@ -63,7 +68,7 @@ For flashing you need five of them:
 | pad 13 or battery `+` | 3.3 V | pin 36 (3V3 OUT) |
 | pad G or battery `−` | GND | pin 38 (GND) |
 
-This is for reference only. The pad numbers are my own and your board can be different, so [check it with a multimeter](docs/pinout.md#check-your-board) first. The screen connector and the processor pins are in the [full pinout](docs/pinout.md) and [hardware](docs/hardware.md).
+This is for reference only. The board has no printed pad numbers, so the ones here exist only in this project. Other boards can be different, so [check it with a multimeter](docs/pinout.md#check-your-board) first. The screen connector and the processor pins are in the [full pinout](docs/pinout.md) and [hardware](docs/hardware.md).
 
 ## Quick start
 
@@ -103,18 +108,18 @@ Code comments and the start screen of the label are in Polish.
 
 ## Not tested yet
 
-- Zigbee channels other than 11. The channel maths is covered by a test for all 16, but on a real label I've only used 11.
+- Zigbee channels other than 11. The channel maths is covered by a test for all 16, but only 11 was used on a real label.
 - The Zigbee firmware on black/white/red screens. It has a driver for them and leaves unknown screens alone.
-- Battery life. I calculated about 1.5 years with 37 screens a day (somewhere between 1 and 2.5). I haven't measured the current.
+- Battery life. The calculated value is about 1.5 years with 37 screens a day (somewhere between 1 and 2.5). The current hasn't been measured.
 - NFC taps with a real phone.
 
 ## Related projects
 
-The projects I used are in the [credits](#credits). Also worth a look:
+Projects used here are in the [credits](#credits). Also worth a look:
 
 - [OpenEPaperLink](https://github.com/OpenEPaperLink/OpenEPaperLink) and [ESL-Modding](https://github.com/BeatSkip/ESL-Modding): other labels, other chips
 
-I looked for a Zigbee firmware for this label in December 2026 and didn't find one. If you know one, open an issue and I'll link it.
+A search in December 2026 found no other Zigbee firmware for this label. If there is one, open an issue and it will be linked here.
 
 ## Note
 

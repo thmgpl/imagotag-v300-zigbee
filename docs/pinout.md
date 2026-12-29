@@ -59,13 +59,16 @@ Pads 6, 8 and 9 go straight to the processor and are hard to check with a multim
 | 23 | unknown, not ground and not battery. Maybe screen power (PC6) | |
 | G | GND | – |
 
-### How I found them
+### How the pads were checked
 
-1. I took photos of both sides with a light behind the board. The copper shows up, so I could follow the traces from the pads through the vias to the processor.
-2. I checked the most important ones with a multimeter: pad 19 beeps with processor pin 1, pad 6 with pin 11 and pad 13 with battery `+`. The screen lines run side by side without crossing, so pad 19 also gives 18, 20, 21 and 24.
-3. An ESP32 soldered to pads 18, 19, 20, 21 and 24 drew a picture on my first label, and flashing works through 6, 8, 9 and 13. So these are right. Pad 11 (BUSY) is only traced, it tore off before I could test it.
+Two labels with the same board were used, one black and white and one with four colours.
 
-What each processor pin does I took from [gecko-slide](https://github.com/steanlab/gecko-slide).
+- **19, 6 and 13:** with a multimeter on the black and white one. Pad 19 beeps with processor pin 1, pad 6 with pin 11 and pad 13 with battery `+`.
+- **18, 19, 20, 21 and 24:** an ESP32 connected to them drew a picture on the black and white one.
+- **6, 8, 9 and 13:** flashing the four-colour one works through them.
+- **11 (BUSY):** the pad itself wasn't tested. The firmware reads the same signal at the processor (PA7) and it works.
+
+What each processor pin does comes from [gecko-slide](https://github.com/steanlab/gecko-slide).
 
 You don't need the screen pads for flashing. They are useful if you want to look at the signals.
 
