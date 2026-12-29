@@ -37,7 +37,7 @@ There is no LED and no button. I haven't found a serial port.
 
 ## Processor pins
 
-From the pin map in gecko-slide's [`docs/HARDWARE.md`](https://github.com/steanlab/gecko-slide/blob/main/docs/HARDWARE.md). The Zigbee firmware uses the same pins and works, except where noted. For reference only: [check your own board](pinout.md#check-your-board) before you connect anything.
+What each pin does comes from gecko-slide's [`docs/HARDWARE.md`](https://github.com/steanlab/gecko-slide/blob/main/docs/HARDWARE.md). Which test pad goes to which pin I [traced myself](pinout.md#how-i-found-them). The Zigbee firmware uses the same pins and works, except where noted. For reference only: [check your own board](pinout.md#check-your-board) before you connect anything.
 
 | Pin | Function |
 |---|---|

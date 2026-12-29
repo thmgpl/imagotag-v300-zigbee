@@ -36,6 +36,19 @@ Own firmware for a used electronic shelf label. The label joins Zigbee2MQTT as a
 - firmware updates over Zigbee, with a way back if the new version doesn't work
 - tapping it with an NFC phone sends an action to Zigbee2MQTT
 
+## Credits
+
+I traced the test pads to the processor myself, with backlit photos of the board and a multimeter. The firmware builds on other people's work:
+
+| Project | What I used |
+|---|---|
+| [gecko-slide](https://github.com/steanlab/gecko-slide) (formerly SESoid) by steanlab | what each processor pin does, the unlock procedure and the order of commands for the four-colour screen. It's also a firmware for this label, over Bluetooth and with a web page to upload slides |
+| [ZBee437](https://github.com/steanlab/ZBee437) by steanlab | MQTT keys, image format and parts of the Zigbee2MQTT converter |
+| [zigbee-rs](https://github.com/faronov/zigbee-rs) by faronov | the Zigbee stack and chip support |
+| [ses-imagotag-bwr-epaper](https://github.com/DocBigs-Lab/ses-imagotag-bwr-epaper) by DocBigs-Lab | the order of commands for the black/white/red screens |
+
+Thank you! The full list with licenses is in [THIRD-PARTY.md](zigbee/THIRD-PARTY.md).
+
 ## Pinout
 
 ![Bottom side of the board with the known pads](renders/pinout-bottom.png)
@@ -97,15 +110,11 @@ Code comments and the start screen of the label are in Polish.
 
 ## Related projects
 
-- [gecko-slide](https://github.com/steanlab/gecko-slide) (formerly SESoid): own firmware for the same label over Bluetooth, with a web page to upload slides. Its hardware notes saved me a lot of time.
-- [ses-imagotag-bwr-epaper](https://github.com/DocBigs-Lab/ses-imagotag-bwr-epaper): ESP32 drivers and an ESPHome component for several SES-imagotag screens
-- [zigbee-rs](https://github.com/faronov/zigbee-rs): the Zigbee stack used here
-- [ZBee437](https://github.com/steanlab/ZBee437): Zigbee firmware for a different label. The converter here follows its keys and image format
+The projects I used are in the [credits](#credits). Also worth a look:
+
 - [OpenEPaperLink](https://github.com/OpenEPaperLink/OpenEPaperLink) and [ESL-Modding](https://github.com/BeatSkip/ESL-Modding): other labels, other chips
 
 I looked for a Zigbee firmware for this label in December 2026 and didn't find one. If you know one, open an issue and I'll link it.
-
-What exactly was used from where: [THIRD-PARTY.md](zigbee/THIRD-PARTY.md).
 
 ## Note
 
