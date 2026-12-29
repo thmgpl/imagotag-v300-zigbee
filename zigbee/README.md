@@ -2,7 +2,7 @@
 
 | Folder | Content |
 |---|---|
-| `release` | ready files, version 0.2.4 |
+| `release` | ready files: 0.2.4 for the wires (`.hex`), 0.2.5 for updates over Zigbee |
 | `tools` | `tag` (flashing), `build.py`, font generators |
 | `zigbee2mqtt` | converter |
 | `home-assistant` | climate screen and battery alarm |
