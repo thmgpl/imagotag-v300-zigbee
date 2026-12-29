@@ -36,9 +36,14 @@ With the default settings that's 37 screens a day. One screen is about 330 bytes
 
 [`tag-alarm.yaml`](../zigbee/home-assistant/tag-alarm.yaml), added the same way. Replace `eink_tag` with the name of your label.
 
+It needs the time of the last message from the label:
+
+1. In Zigbee2MQTT open Settings, Advanced and set "Last seen" to `ISO_8601_local`. Restart Zigbee2MQTT.
+2. In Home Assistant enable the entity `sensor.eink_tag_last_seen`. It's disabled by default.
+
 It shows a notification in Home Assistant when:
 
-- there was no new screen for 3 hours (battery, range, screen error, or the first automation is off)
+- the label was silent or drew no new screen for 3 hours (battery, range, screen error, or the first automation is off)
 - the voltage was below 2.6 V for an hour
 
 It works between 8:00 and 23:00. To also get it on your phone, put a notify entity in `also_notify`.
