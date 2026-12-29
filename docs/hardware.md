@@ -27,7 +27,7 @@ The same board is also sold with other screens, and those need completely differ
 | 38.4 MHz crystal | processor and radio clock | photos, works |
 | 32.768 kHz crystal | clock for sleeping | photos, works |
 | Winbond W25Q40, 512 KB | external flash for images and updates, ID `EF 40 13` | read by the firmware |
-| NXP NTAG I2C plus | NFC. The antenna is the coil on the bottom side | SESoid |
+| NXP NTAG I2C plus | NFC. The antenna is the coil on the bottom side | gecko-slide |
 | Converter with one inductor | high voltage for the screen, controlled by the screen itself | photos, DocBigs |
 | 24-pin FPC, 0.5 mm | screen connector | photos |
 | Trace antenna | at the short end of the board, next to the processor | photos |
@@ -37,7 +37,7 @@ There is no LED and no button. I haven't found a serial port.
 
 ## Processor pins
 
-From the pin map in SESoid's `docs/HARDWARE.md`. The Zigbee firmware uses the same pins and works, except where noted. For reference only: [check your own board](pinout.md#check-your-board) before you connect anything.
+From the pin map in gecko-slide's [`docs/HARDWARE.md`](https://github.com/steanlab/gecko-slide/blob/main/docs/HARDWARE.md). The Zigbee firmware uses the same pins and works, except where noted. For reference only: [check your own board](pinout.md#check-your-board) before you connect anything.
 
 | Pin | Function |
 |---|---|

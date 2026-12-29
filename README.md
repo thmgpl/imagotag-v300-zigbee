@@ -97,7 +97,7 @@ Code comments and the start screen of the label are in Polish.
 
 ## Related projects
 
-- [SESoid](https://github.com/steanlab/SESoid): own firmware for the same label over Bluetooth, with a web page to upload slides. Its hardware notes saved me a lot of time.
+- [gecko-slide](https://github.com/steanlab/gecko-slide) (formerly SESoid): own firmware for the same label over Bluetooth, with a web page to upload slides. Its hardware notes saved me a lot of time.
 - [ses-imagotag-bwr-epaper](https://github.com/DocBigs-Lab/ses-imagotag-bwr-epaper): ESP32 drivers and an ESPHome component for several SES-imagotag screens
 - [zigbee-rs](https://github.com/faronov/zigbee-rs): the Zigbee stack used here
 - [ZBee437](https://github.com/steanlab/ZBee437): Zigbee firmware for a different label. The converter here follows its keys and image format

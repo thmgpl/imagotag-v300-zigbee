@@ -3,7 +3,7 @@
 | Project | License | What is used |
 |---|---|---|
 | [zigbee-rs](https://github.com/faronov/zigbee-rs) | MIT or Apache-2.0 | Zigbee stack and chip support. Downloaded during the build. `efr32s2-hal` is copied to `firmware/vendor` with one change: `channel_words` in `src/radio/xg22.rs` |
-| [SESoid](https://github.com/steanlab/SESoid) | GPL-3.0-or-later | pin map, unlock procedure, order of commands for the four-colour screen. Rewritten in Rust and Python |
+| [gecko-slide](https://github.com/steanlab/gecko-slide), formerly SESoid | GPL-3.0-or-later | pin map, unlock procedure, order of commands for the four-colour screen. Rewritten in Rust and Python |
 | [ses-imagotag-bwr-epaper](https://github.com/DocBigs-Lab/ses-imagotag-bwr-epaper) | MIT | order of commands and timing for the black/white/red screens in `tag-core/src/epd.rs` |
 | [ZBee437](https://github.com/steanlab/ZBee437) | MIT | MQTT keys, image format, numbers of the Zigbee commands and parts of the converter |
 | [Barlow](https://github.com/jpt/barlow), [IBM Plex](https://github.com/IBM/plex) | OFL 1.1 | fonts of the climate screen, in `tools/fonts` with the [license](tools/fonts/OFL.txt) |
