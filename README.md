@@ -1,6 +1,6 @@
 # SES-imagotag V300 5.9" on Zigbee
 
-[![tests](https://github.com/thmgpl/imagotag-v300-zigbee/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/thmgpl/imagotag-v300-zigbee/actions/workflows/tests.yml)
+[![tests](https://github.com/thmgpl/ses-imagotag-v300-zigbee-firmware/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/thmgpl/ses-imagotag-v300-zigbee-firmware/actions/workflows/tests.yml)
 
 Own firmware for a used electronic shelf label. The label joins Zigbee2MQTT as a normal device and shows temperatures, text or any image from Home Assistant. It runs on its own processor and its own batteries.
 
