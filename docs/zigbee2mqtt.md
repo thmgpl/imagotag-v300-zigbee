@@ -79,6 +79,12 @@ For rotation send `{"custom_image": {"data": "...", "rotation": "180"}}`. With `
 
 The converter compresses the image. Large areas of one colour are cheap. Photos and dithering are not: an image can take up to 60 KB and that means many minutes on air.
 
+### Photos
+
+The label and the converter don't change the colours, every pixel is drawn exactly as sent. You have to turn a photo into the four colours yourself, with dithering.
+
+Brighten the photo first. Dithered areas come out darker on this kind of screen than the numbers say: according to the [gecko-slide](https://github.com/steanlab/gecko-slide) author a 50% black and white checkerboard reflects about 31% of the light, not 50%. I haven't measured it myself. Lines, text and areas of one colour don't need this.
+
 ## Climate screen
 
 Normally the [Home Assistant automation](home-assistant.md) sends this. If you want to send it from somewhere else:

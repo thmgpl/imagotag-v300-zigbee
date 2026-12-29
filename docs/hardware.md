@@ -25,7 +25,7 @@ The same board is also sold with other screens, and those need completely differ
 |---|---|---|
 | EFR32FG22 (`FG22 C121…`), QFN40 | processor and 2.4 GHz radio, Cortex-M33, 256 KB flash, 32 KB RAM | chip marking, SWD |
 | 38.4 MHz crystal | processor and radio clock | photos, works |
-| 32.768 kHz crystal | clock for sleeping | photos, works |
+| 32.768 kHz crystal | not used: the firmware times its sleep with the RC oscillator inside the processor (±3 %) | photos |
 | Winbond W25Q40, 512 KB | external flash for images and updates, ID `EF 40 13` | read by the firmware |
 | NXP NTAG I2C plus | NFC. The antenna is the coil on the bottom side | gecko-slide |
 | Converter with one inductor | high voltage for the screen, controlled by the screen itself | photos, DocBigs |
@@ -49,8 +49,8 @@ From the pin map in gecko-slide's [`docs/HARDWARE.md`](https://github.com/steanl
 | PC6 | screen power, LOW = on |
 | PA7 | screen BUSY, HIGH = ready |
 | PA5, PA0, PB0, PA4 | external flash CS, CLK, MOSI, MISO |
-| PA8 | NFC field detect, LOW = phone nearby (not tested) |
-| PC5 | NFC chip power (not used by my firmware) |
+| PA8 | NFC field detect, LOW = phone nearby (not tested). The phone's field powers this output, so the NFC chip needs no supply for it |
+| PC5 | NFC chip power (not used by my firmware, the chip stays off) |
 | PD2, PD3 | NFC chip SDA, SCL (not used by my firmware) |
 | PA1, PA2 | SWCLK, SWDIO |
 | RESETn | reset, pulled up inside the chip |
