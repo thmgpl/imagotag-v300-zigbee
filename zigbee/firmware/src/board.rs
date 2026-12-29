@@ -66,6 +66,11 @@ impl PanelLines {
     pub const fn new() -> Self {
         Self { sda_input: false }
     }
+
+    /// Linie uzywane juz przez inny uchwyt: pierwszy zapis ustawi SDA na nowo.
+    pub const fn resume() -> Self {
+        Self { sda_input: true }
+    }
 }
 
 /// Pol okresu zegara. SESoid sprawdzil na tej plytce ok. 2 us.

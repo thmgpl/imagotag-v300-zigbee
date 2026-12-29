@@ -1,11 +1,16 @@
 //! Rysowanie: wysyla obraz do panelu (ok. 3 s), a potem czeka na koniec
 //! odswiezania (ok. 50 s) miedzy krokami sieci Zigbee.
 
+use core::cell::Cell;
+
+use cortex_m::interrupt::Mutex;
 use embassy_time::{Duration, Instant};
 use tag_core::battery::MIN_REFRESH_MV;
 use tag_core::climate::{Climate, FORMAT_CLIMATE};
 use tag_core::cluster::{PanelCluster, PanelStatus};
-use tag_core::epd::{BUSY_STABLE_MS, Epd, PanelError, REFRESH_BLIND_MS, REFRESH_TIMEOUT_MS};
+use tag_core::epd::{
+    BUSY_STABLE_MS, Epd, Generation, PanelError, REFRESH_BLIND_MS, REFRESH_TIMEOUT_MS,
+};
 use tag_core::image::Decoder;
 use tag_core::splash::Splash;
 
@@ -15,6 +20,36 @@ use crate::platform;
 use crate::spi_flash::ExtFlash;
 
 type Panel = PanelCluster<ExtFlash>;
+
+/// Praca panelu z wlaczona przetwornica, widoczna takze poza [`Screen`].
+#[derive(Clone, Copy)]
+struct Booster {
+    generation: Generation,
+    /// `false`: sekwencja wylaczania poszla, trwa rozladowanie.
+    refreshing: bool,
+}
+
+static BOOSTER: Mutex<Cell<Option<Booster>>> = Mutex::new(Cell::new(None));
+
+fn set_booster(booster: Option<Booster>) {
+    cortex_m::interrupt::free(|cs| BOOSTER.borrow(cs).set(booster));
+}
+
+/// Dokoncz odswiezanie i wylacz przetwornice po kolei. Potrzebne przed kazdym
+/// restartem, bo ten od razu odcina zasilanie panelu. Restart przez watchdog i
+/// zanik napiecia sa poza kontrola programu.
+pub fn settle() {
+    let booster = cortex_m::interrupt::free(|cs| BOOSTER.borrow(cs).take());
+    if let Some(Booster { generation, refreshing }) = booster {
+        Epd::resume(PanelLines::resume(), generation).settle(refreshing);
+    }
+}
+
+/// Restart z zamierzenia: po aktualizacji albo na zadanie stosu Zigbee.
+pub fn reset() -> ! {
+    settle();
+    efr32s2_hal::reset::system_reset()
+}
 
 #[derive(Clone, Copy)]
 enum Content {
@@ -87,6 +122,7 @@ impl Screen {
             if Instant::now() >= at {
                 self.epd.power_off();
                 self.power_off_at = None;
+                set_booster(None);
             }
         } else if panel.take_show()
             && let Some(info) = panel.images.active()
@@ -123,6 +159,7 @@ impl Screen {
         };
         match started {
             Ok(()) => {
+                self.note_booster(true);
                 Self::status(panel, PanelStatus::Refreshing);
                 self.running = Some(Running {
                     content,
@@ -137,6 +174,10 @@ impl Screen {
                 diag::set(Field::ScreenStatus, PanelStatus::BusyTimeout as u32);
             }
         }
+    }
+
+    fn note_booster(&self, refreshing: bool) {
+        set_booster(self.epd.generation().map(|generation| Booster { generation, refreshing }));
     }
 
     #[inline(never)]
@@ -217,8 +258,15 @@ impl Screen {
         diag::set(Field::LastRefreshMs, elapsed);
         self.running = None;
         match self.epd.finish() {
-            0 => self.epd.power_off(),
-            rest => self.power_off_at = Some(now + Duration::from_millis(u64::from(rest))),
+            0 => {
+                self.epd.power_off();
+                set_booster(None);
+            }
+            rest => {
+                // Od teraz, a nie od `now`: `finish` trwa od 0,4 do 5,4 s.
+                self.power_off_at = Some(Instant::now() + Duration::from_millis(u64::from(rest)));
+                self.note_booster(false);
+            }
         }
         if failed {
             panel.note_busy_timeout();

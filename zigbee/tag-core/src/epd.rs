@@ -130,6 +130,17 @@ impl<B: PanelBus> Epd<B> {
         }
     }
 
+    /// Uchwyt do panelu, ktory pracuje juz z innego uchwytu. Nie zna OTP, wiec
+    /// sluzy tylko do [`Self::settle`].
+    pub const fn resume(bus: B, generation: Generation) -> Self {
+        Self {
+            bus,
+            otp: [0; OTP_LEN],
+            id: [0; 3],
+            generation: Some(generation),
+        }
+    }
+
     pub const fn otp(&self) -> &[u8; OTP_LEN] {
         &self.otp
     }
@@ -580,6 +591,23 @@ impl<B: PanelBus> Epd<B> {
     pub fn power_off(&mut self) {
         self.power_down();
     }
+
+    /// Przed restartem procesora: poczekaj na koniec odswiezania
+    /// (`refreshing`), wylacz wysokie napiecie i odetnij panel. Gdy
+    /// [`Self::finish`] juz bylo, zostaje samo rozladowanie. Blokuje najwyzej
+    /// ok. 77 s, czyli krocej niz watchdog.
+    pub fn settle(&mut self, refreshing: bool) {
+        // Przerwana komenda mogla zostawic CS w LOW.
+        self.bus.select(true);
+        let rest = if refreshing {
+            let _ = self.wait_ready(REFRESH_BLIND_MS);
+            self.finish()
+        } else {
+            BWRY_DISCHARGE_MS
+        };
+        self.bus.delay_ms(rest);
+        self.power_off();
+    }
 }
 
 /// Rozpoznaj generacje i sprawdz, ze DUW opisuje 720 linii po 32 bajty.
@@ -969,6 +997,38 @@ pub(crate) mod tests {
         assert!(!epd.bus.events.contains(&Event::Power(false)), "za wczesnie");
         epd.power_off();
         assert_eq!(epd.bus.events.last(), Some(&Event::Power(false)));
+    }
+
+    /// Restart w trakcie odswiezania i w trakcie rozladowania, z nowego uchwytu.
+    #[test]
+    fn settle_stops_the_converter_before_power_off() {
+        let off = [Event::Ms(6_000), Event::Reset(false), Event::Ms(200), Event::Power(false)];
+        for busy in [true, false] {
+            let mut epd = bwry();
+            epd.start(25, |_, _| Ok(())).unwrap();
+            epd.bus.events.clear();
+            epd.bus.busy = busy;
+            let mut other = Epd::resume(epd.bus, Generation::Bwry);
+            other.settle(true);
+            let sent: Vec<u8> = commands(&other).iter().map(|(command, _)| *command).collect();
+            assert_eq!(sent, [0x02, 0x00, 0xFF, 0xEE, 0xEE, 0xFF]);
+            assert!(other.bus.events.ends_with(&off));
+            let blocked: u32 = other
+                .bus
+                .events
+                .iter()
+                .map(|event| if let Event::Ms(ms) = event { *ms } else { 0 })
+                .sum();
+            assert!(blocked < 80_000, "{blocked} ms: watchdog ma 110 s");
+        }
+
+        let mut epd = bwry();
+        epd.start(25, |_, _| Ok(())).unwrap();
+        let _ = epd.finish();
+        epd.bus.events.clear();
+        let mut other = Epd::resume(epd.bus, Generation::Bwry);
+        other.settle(false);
+        assert_eq!(other.bus.events, off);
     }
 
     #[test]

@@ -263,7 +263,7 @@ impl Supervisor for TagSupervisor {
     }
 
     fn reset(&mut self) -> ! {
-        efr32s2_hal::reset::system_reset()
+        crate::screen::reset()
     }
 }
 

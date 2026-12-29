@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.5 - 2026-12-30
 
+- Fixed: the screen's voltage converter always gets its full 6 seconds to discharge. A restart during a refresh now waits until the refresh ends and shuts the converter down first.
+- Fixed: the external flash ignored the sleep command when it was still busy. The command now waits until the flash is ready.
 - Battery alarm: shows the real time of the last contact, also after a Home Assistant restart. It needs "Last seen" turned on in Zigbee2MQTT, see [Home Assistant](docs/home-assistant.md).
 - Docs: how the test pads were checked, how to prepare photos, corrected note about the sleep clock.
 

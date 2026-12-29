@@ -131,6 +131,6 @@ pub const fn client() -> ImageOtaClient {
     ImageOtaClient::new(
         OtaClientPolicy::coordinator(ENDPOINT),
         true,
-        efr32s2_hal::reset::system_reset,
+        crate::screen::reset,
     )
 }

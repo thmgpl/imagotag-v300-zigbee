@@ -23,7 +23,7 @@ use crate::spi_flash::ExtFlash;
 pub const MANUFACTURER: &str = "imagotag";
 pub const MODEL: &str = "RFRTx035B";
 pub const SW_BUILD: &str = env!("CARGO_PKG_VERSION");
-pub const DATE_CODE: &str = "20261225";
+pub const DATE_CODE: &str = "20261229";
 pub const ENDPOINT: u8 = 1;
 
 pub struct TagProfile {

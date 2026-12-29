@@ -6,6 +6,8 @@
 
 use core::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
+use efr32s2_hal::{power, reset, rtcc};
+
 const MAGIC: [u32; 2] = [0x4F47_4D49, 0x4741_4944]; // "IMGODIAG"
 const LAYOUT: u32 = 1;
 const WORDS: usize = 40;
@@ -116,26 +118,39 @@ pub fn text(field: Field, words: usize, bytes: &[u8]) {
     }
 }
 
-/// Start sie nie udal. Program stoi (malo pradu), a etap mozna odczytac.
+/// Przerwa przed kolejna proba startu.
+const RETRY_MS: u32 = 120_000;
+
+/// Start sie nie udal. Procesor spi gleboko (malo pradu), a etap mozna
+/// odczytac. Po przerwie jest restart: moze sie uda, a program startowy liczy
+/// proby i po kilku wycofuje nieudana aktualizacje.
 pub fn halt(stage: Stage) -> ! {
     set(Field::Halted, stage as u32);
+    crate::screen::settle();
     crate::board::panel_safe_state();
+    crate::spi_flash::ExtFlash::power_down();
+    if stage as u32 > Stage::Rtc as u32 {
+        let _ = power::sleep_em2(rtcc::ms_to_ticks(RETRY_MS), || false);
+        reset::system_reset()
+    }
+    // Bez zegara RTC nic nie wybudzi procesora: trzeba wyjac baterie.
     loop {
-        cortex_m::asm::wfi();
+        power::enter_em2_unless(|| false);
     }
 }
 
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
     cortex_m::interrupt::disable();
-    crate::board::panel_safe_state();
     add(Field::Panics);
     if let Some(location) = info.location() {
         set(Field::PanicLine, location.line());
         let file = location.file().as_bytes();
         text(Field::PanicFile, 4, &file[file.len().saturating_sub(16)..]);
     }
+    crate::screen::settle();
+    crate::board::panel_safe_state();
     // Przerwa, zeby powtarzajacy sie blad nie zajmowal calego czasu.
     crate::board::delay_ms(5_000);
-    efr32s2_hal::reset::system_reset()
+    reset::system_reset()
 }

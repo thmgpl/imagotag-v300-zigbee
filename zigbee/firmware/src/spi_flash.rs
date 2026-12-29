@@ -35,6 +35,9 @@ impl ExtFlash {
         ASLEEP.store(true, Relaxed);
         let mut flash = Self { present: true };
         flash.wake();
+        // Po resecie w trakcie kasowania pamiec konczy je jeszcze do 300 ms i
+        // do tego czasu pomija inne polecenia, takze odczyt identyfikatora.
+        let _ = flash.wait_idle(1_000, 500_000);
         let mut id = [0u8; 3];
         flash.transfer(&[0x9F], &[], &mut id);
         // Pojemnosc to 2^id[2]; potrzebne jest co najmniej 512 KB.
@@ -47,11 +50,20 @@ impl ExtFlash {
     }
 
     /// Uspij pamiec (ok. 1 uA). Kazda operacja sama ja wybudzi.
+    ///
+    /// Zajeta pamiec pominelaby polecenie, wiec wtedy zostaje oznaczona jako
+    /// wybudzona i nastepne wywolanie probuje znowu.
     pub fn sleep(&mut self) {
-        if !ASLEEP.load(Relaxed) {
+        if !ASLEEP.load(Relaxed) && self.wait_idle(100, 20_000).is_ok() {
             self.transfer(&[0xB9], &[], &mut []);
             ASLEEP.store(true, Relaxed);
         }
+    }
+
+    /// Uspij pamiec niezaleznie od tego, co robil z nia program.
+    pub fn power_down() {
+        let (mut flash, _) = Self::init();
+        flash.sleep();
     }
 
     fn wake(&mut self) {
