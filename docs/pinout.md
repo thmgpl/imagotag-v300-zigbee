@@ -22,9 +22,9 @@ Pads 6, 8 and 9 go straight to the processor and are hard to check with a multim
 
 ## Flashing: 5 wires to a Pico
 
-![Pads for flashing and the Pico pins](images/swd-wiring.jpg)
+![Pads for flashing and the Pico pins](../renders/swd-wiring.png)
 
-*Bottom side of the board, antenna on the left. For reference only.*
+*Bottom side of the board, antenna on the left. Drawn from photos of my board, the real one is in [hardware](hardware.md). For reference only.*
 
 | Label | Signal | Raspberry Pi Pico |
 |---|---|---|
@@ -40,7 +40,7 @@ Pads 6, 8 and 9 go straight to the processor and are hard to check with a multim
 
 ## All pads I know
 
-![Bottom side with pad numbers](images/pinout-bottom.jpg)
+![Bottom side with pad numbers](../renders/pinout-bottom.png)
 
 *The same side as above. Pads without a label are unknown. For reference only.*
 

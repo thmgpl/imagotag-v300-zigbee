@@ -36,7 +36,7 @@ Own firmware for a used electronic shelf label. The label joins Zigbee2MQTT as a
 
 ## Pinout
 
-![Bottom side of the board with the known pads](docs/images/pinout-bottom.jpg)
+![Bottom side of the board with the known pads](renders/pinout-bottom.png)
 
 For flashing you need five of them:
 
@@ -81,6 +81,7 @@ Read the [warnings](docs/warnings.md) first.
 | `zigbee/zigbee2mqtt` | converter |
 | `zigbee/home-assistant` | automations |
 | `zigbee/firmware`, `bootloader`, `tag-core` | source code (Rust) |
+| `renders` | drawings of the board |
 | `stand` | STL of the stand |
 
 Code comments and the start screen of the label are in Polish.
