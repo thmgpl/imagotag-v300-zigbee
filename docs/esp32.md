@@ -65,3 +65,24 @@ The test program draws only if the ID and that byte match, so the picture means 
 BUSY tells the ESP32 when the refresh is done. The high voltage is on the whole time, so don't cut the power, press reset or upload new code before it ends.
 
 Without BUSY wait a fixed 60 seconds. Don't read an unconnected pin: it can jump at any moment and the ESP32 would turn the high voltage off too early.
+
+## What went wrong
+
+- **The refresh "took" exactly 70.0 s.** That was a timeout in the code, not a measurement. BUSY wasn't connected, so the program waited until it gave up.
+- **Pad 13 was taken for ground at first.** The multimeter said no: it's battery `+`. Connecting it to ground would have shorted the power.
+
+![Status screen with "Ostatni refresh: 70.0 s", last refresh in Polish](images/esp32-status.jpg)
+
+*`BUSY: ON` on the screen is only the setting in the program. The wire wasn't connected.*
+
+## Not checked
+
+- BUSY on pad 11.
+- The real refresh time. SesEpaper gives 46.1 s for a similar screen with the same ID.
+- The colours of this screen. The sticker says `E2581HS0G2`, but the black/white/red `E2581JS0G1` has the same ID.
+- Home Assistant. An ESPHome config with these pins passed `esphome config`, but it was never flashed.
+- Current draw and running for more than a few minutes.
+
+## Why Zigbee replaced it
+
+The next label had the four-colour screen. The pads for flashing were known by then, so its own processor could do the job: no ESP32, no wires, and it runs on batteries. Start with [flashing](flashing.md).
