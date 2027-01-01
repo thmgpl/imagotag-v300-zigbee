@@ -1,0 +1,40 @@
+# Driving the screen from an ESP32
+
+An earlier approach from December 2026, before the Zigbee firmware. The original processor is held in reset and an ESP32 drives the screen through the test pads. The factory firmware stays untouched.
+
+> **Status:** worked on a breadboard. It drew a test image and demo screens in a loop, on a label sold as black and white (`V300 5.9 F BW`, screen ID `71 38 5A`). The four-colour screen (`0D 04`) needs other commands, so this driver doesn't work with it. The work stopped at this stage and the code isn't in this repo.
+
+![Test image drawn by the ESP32](images/esp32-test-image.jpg)
+
+## How it works
+
+- Pad 6 (RESET) is tied to ground, so the original processor does nothing and its pins float.
+- The high-voltage converter on the board stays in use. The screen controls it by itself.
+- The screen uses SPI with one data line for both directions. DC low means a command, DC high means data.
+
+## Wiring
+
+For a 38-pin ESP32-WROOM-32 DevKit. Take the batteries out first. The pads are shown in the [pinout](pinout.md#all-pads-i-know), and you have to [check your board](pinout.md#check-your-board) before you connect anything.
+
+| Pad | Signal | Resistor | ESP32 | Checked with |
+|---|---|---|---|---|
+| 18 | SCL | 1 kΩ | GPIO13 | working screen |
+| 19 | SDA | 1 kΩ | GPIO14 | multimeter, working screen |
+| 21 | CS | 1 kΩ | GPIO15 | working screen |
+| 20 | DC | 1 kΩ | GPIO27 | working screen |
+| 24 | RST | about 2.2 kΩ | GPIO26 | working screen |
+| 6 | processor RESET | – | GND | multimeter |
+| battery `+` | power | – | 3V3 | see below |
+| G | ground | – | GND | |
+| 11 | BUSY | 1 kΩ | GPIO25 | not connected |
+
+- The working screen confirms the five lines together, not each one separately.
+- The resistors limit the current if two outputs ever fight.
+- Don't use GPIO12, it sets the flash voltage when the ESP32 starts.
+- **3.3 V only.** 5 V kills the label.
+
+![The breadboard setup from above](images/esp32-wiring.jpg)
+
+**Where the 3.3 V went in:** the second battery `+` pad, marked `+` in the [pinout](pinout.md#all-pads-i-know). It's connected to battery `+`, just like pad 13.
+
+> **One gap:** processor pin PC6 switches the screen's power, and it floats while the processor is in reset. The screen worked here anyway, and it isn't known why. If yours doesn't answer, check its power first.

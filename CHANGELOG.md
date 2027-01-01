@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: [driving the screen from an ESP32](docs/esp32.md), an earlier version.
 - Docs: a drawing of the processor pins in [hardware](docs/hardware.md).
 - Docs: the [pinout](docs/pinout.md) drawing now shows a second battery `+` pad.
 

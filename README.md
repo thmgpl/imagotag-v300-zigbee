@@ -89,6 +89,7 @@ Read the [warnings](docs/warnings.md) first.
 - [Home Assistant](docs/home-assistant.md): climate screen, battery alarm
 - [Updates](docs/updates.md): new firmware without wires
 - [Your own code](docs/custom-code.md): what to change and where
+- [ESP32](docs/esp32.md): an earlier version, the screen driven from an ESP32
 - [Problems](docs/problems.md): fixes and things that went wrong
 - [Printed stand](stand/README.md)
 
