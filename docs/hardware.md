@@ -39,6 +39,10 @@ There is no LED and no button. I haven't found a serial port.
 
 What each pin does comes from gecko-slide's [`docs/HARDWARE.md`](https://github.com/steanlab/gecko-slide/blob/main/docs/HARDWARE.md). Which test pad goes to which pin is in the [pinout](pinout.md#how-the-pads-were-checked). The Zigbee firmware uses the same pins and works, except where noted. For reference only: [check your own board](pinout.md#check-your-board) before you connect anything.
 
+![Processor pins and what they do](../renders/processor-pins.png)
+
+*Seen from the top, antenna on the right. The pin numbers come from the EFR32FG22 data sheet (rev. 1.3, table 6.1). Pins without a label aren't covered here. For reference only.*
+
 | Pin | Function |
 |---|---|
 | PC0 | screen SDA, one line for both directions |

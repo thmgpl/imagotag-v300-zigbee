@@ -51,6 +51,7 @@ Pads 6, 8 and 9 go straight to the processor and are hard to check with a multim
 | 9 | SWCLK | 22 (PA1) |
 | 11 | screen BUSY | 28 (PA7) |
 | 13 | battery `+` | – |
+| + | battery `+`, second pad | – |
 | 18 | screen SCL | 2 (PC1) |
 | 19 | screen SDA | 1 (PC0) |
 | 20 | screen DC | 4 (PC3) |
@@ -65,6 +66,7 @@ Two labels with the same board were used, one black and white and one with four 
 
 - **19, 6 and 13:** with a multimeter on the black and white one. Pad 19 beeps with processor pin 1, pad 6 with pin 11 and pad 13 with battery `+`.
 - **18, 19, 20, 21 and 24:** an ESP32 connected to them drew a picture on the black and white one.
+- **+:** connected to battery `+` on the black and white one. The ESP32 powered that label through it.
 - **6, 8, 9 and 13:** flashing the four-colour one works through them.
 - **11 (BUSY):** the pad itself wasn't tested. The firmware reads the same signal at the processor (PA7) and it works.
 

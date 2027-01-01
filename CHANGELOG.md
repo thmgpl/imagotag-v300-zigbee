@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Docs: a drawing of the processor pins in [hardware](docs/hardware.md).
+- Docs: the [pinout](docs/pinout.md) drawing now shows a second battery `+` pad.
+
 ## 0.2.5 - 2026-12-30
 
 - Fixed: the screen's voltage converter always gets its full 6 seconds to discharge. A restart during a refresh now waits until the refresh ends and shuts the converter down first.
