@@ -38,3 +38,30 @@ For a 38-pin ESP32-WROOM-32 DevKit. Take the batteries out first. The pads are s
 **Where the 3.3 V went in:** the second battery `+` pad, marked `+` in the [pinout](pinout.md#all-pads-i-know). It's connected to battery `+`, just like pad 13.
 
 > **One gap:** processor pin PC6 switches the screen's power, and it floats while the processor is in reset. The screen worked here anyway, and it isn't known why. If yours doesn't answer, check its power first.
+
+## Settings that worked
+
+| Setting | Value |
+|---|---|
+| SPI | in software, about 100 kHz |
+| Driver | based on [SesEpaper](https://github.com/DocBigs-Lab/ses-imagotag-bwr-epaper) 2.2.0 by DocBigs-Lab |
+| Other libraries | Adafruit GFX 1.11.11 or newer, Adafruit BusIO 1.16.1 or newer |
+| Build | PlatformIO, Arduino framework, board `esp32dev` |
+| Temperature sent to the screen | fixed 25 °C |
+
+## Check the screen before drawing
+
+These commands only read. They don't turn the high voltage on.
+
+1. Reset the screen: RST high for 20 ms, low for 200 ms, high for 50 ms.
+2. Send `0x70` and read 3 bytes. That's the screen ID, here `71 38 5A`.
+3. Read it again, once with a pull-up on SDA and once with a pull-down. Two different values mean the line floats: check power, ground and the wires.
+4. Send `0xB9` and read the screen's own memory (OTP). The first byte is empty, skip it. The next one has to be `0x17` for this screen.
+
+The test program draws only if the ID and that byte match, so the picture means both were read correctly. The raw output wasn't saved. A wrong driver can damage the screen, so don't skip this check.
+
+## BUSY and the refresh
+
+BUSY tells the ESP32 when the refresh is done. The high voltage is on the whole time, so don't cut the power, press reset or upload new code before it ends.
+
+Without BUSY wait a fixed 60 seconds. Don't read an unconnected pin: it can jump at any moment and the ESP32 would turn the high voltage off too early.
